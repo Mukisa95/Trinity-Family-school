@@ -1921,43 +1921,16 @@ export default function ViewResultsView({ analysisMode = false, printTarget }: V
 
       const processedResultsForReport = await prepareResultsWithLivePupilData([singlePupilResult], allPupils);
 
-      // Get all unique subjects from all comparison exams
-      const allSubjectCodes = new Set<string>();
-      subjectSnaps.forEach(s => allSubjectCodes.add(s.code));
-      comparisonExamsProcessed.forEach(({ subjectSnaps: compSubjectSnaps }) => {
-        compSubjectSnaps.forEach((s: any) => allSubjectCodes.add(s.code));
-      });
-
-      const uniqueTeacherIds = [...new Set([
-        ...subjectSnaps.map(s => s.teacherId),
-        ...comparisonExamsProcessed.flatMap(({ subjectSnaps: compSubjectSnaps }) =>
-          compSubjectSnaps.map((s: any) => s.teacherId)
-        )
-      ].filter(Boolean))];
+      // Keep the report columns aligned with this exam's snapshot. Comparison
+      // exams supply values for those columns only; they must not add subjects.
+      const uniqueTeacherIds = [...new Set(subjectSnaps.map(s => s.teacherId).filter(Boolean))];
       const teachersMap = createStaffNameMap(allStaff, uniqueTeacherIds);
 
-      // Create enhanced subject snaps with all subjects from all exams
-      const allSubjectsMap = new Map<string, any>();
-      subjectSnaps.forEach(subject => {
-        allSubjectsMap.set(subject.code, {
-          ...subject,
-          teacherName: subject.teacherId ? (teachersMap.get(subject.teacherId) || subject.teacherName || 'Unknown Teacher') : 'Not Assigned',
-          fullMarks: 100
-        });
-      });
-      comparisonExamsProcessed.forEach(({ subjectSnaps: compSubjectSnaps }) => {
-        compSubjectSnaps.forEach((subject: any) => {
-          if (!allSubjectsMap.has(subject.code)) {
-            allSubjectsMap.set(subject.code, {
-              ...subject,
-              teacherName: subject.teacherId ? (teachersMap.get(subject.teacherId) || subject.teacherName || 'Unknown Teacher') : 'Not Assigned',
-              fullMarks: 100
-            });
-          }
-        });
-      });
-
-      const enhancedSubjectSnaps = Array.from(allSubjectsMap.values());
+      const enhancedSubjectSnaps = subjectSnaps.map(subject => ({
+        ...subject,
+        teacherName: subject.teacherId ? (teachersMap.get(subject.teacherId) || subject.teacherName || 'Unknown Teacher') : 'Not Assigned',
+        fullMarks: 100
+      }));
 
       updateProgressForIndividual(50, 'Preparing all report data in parallel...');
 
@@ -3460,43 +3433,16 @@ export default function ViewResultsView({ analysisMode = false, printTarget }: V
 
       updateProgress(50, 'Fetching teacher information...');
 
-      // Get all unique subjects from all comparison exams
-      const allSubjectCodes = new Set<string>();
-      subjectSnaps.forEach(s => allSubjectCodes.add(s.code));
-      comparisonExamsProcessed.forEach(({ subjectSnaps: compSubjectSnaps }) => {
-        compSubjectSnaps.forEach((s: any) => allSubjectCodes.add(s.code));
-      });
-
-      const uniqueTeacherIds = [...new Set([
-        ...subjectSnaps.map(s => s.teacherId),
-        ...comparisonExamsProcessed.flatMap(({ subjectSnaps: compSubjectSnaps }) =>
-          compSubjectSnaps.map((s: any) => s.teacherId)
-        )
-      ].filter(Boolean))];
+      // Keep the report columns aligned with this exam's snapshot. Comparison
+      // exams supply values for those columns only; they must not add subjects.
+      const uniqueTeacherIds = [...new Set(subjectSnaps.map(s => s.teacherId).filter(Boolean))];
       const teachersMap = createStaffNameMap(allStaff, uniqueTeacherIds);
 
-      // Create enhanced subject snaps with all subjects from all exams
-      const allSubjectsMap = new Map<string, any>();
-      subjectSnaps.forEach(subject => {
-        allSubjectsMap.set(subject.code, {
-          ...subject,
-          teacherName: subject.teacherId ? (teachersMap.get(subject.teacherId) || subject.teacherName || 'Unknown Teacher') : 'Not Assigned',
-          fullMarks: 100
-        });
-      });
-      comparisonExamsProcessed.forEach(({ subjectSnaps: compSubjectSnaps }) => {
-        compSubjectSnaps.forEach((subject: any) => {
-          if (!allSubjectsMap.has(subject.code)) {
-            allSubjectsMap.set(subject.code, {
-              ...subject,
-              teacherName: subject.teacherId ? (teachersMap.get(subject.teacherId) || subject.teacherName || 'Unknown Teacher') : 'Not Assigned',
-              fullMarks: 100
-            });
-          }
-        });
-      });
-
-      const enhancedSubjectSnaps = Array.from(allSubjectsMap.values());
+      const enhancedSubjectSnaps = subjectSnaps.map(subject => ({
+        ...subject,
+        teacherName: subject.teacherId ? (teachersMap.get(subject.teacherId) || subject.teacherName || 'Unknown Teacher') : 'Not Assigned',
+        fullMarks: 100
+      }));
 
       updateProgress(70, 'Preparing progress data...');
 
