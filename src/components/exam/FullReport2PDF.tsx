@@ -219,11 +219,13 @@ const styles = StyleSheet.create({
   progressHeader: { height: 14, flexDirection: 'row', alignItems: 'center', backgroundColor: '#244291', paddingHorizontal: 3 },
   progressRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 3, borderTopWidth: 0.5, borderTopColor: '#d7dee8' },
   progressCurrentRow: { backgroundColor: '#eef4ff' },
+  progressHeaderCell: { height: '100%', justifyContent: 'center', borderRightWidth: 0.5, borderRightColor: 'rgba(255,255,255,0.65)' },
+  progressCell: { height: '100%', justifyContent: 'center', borderRightWidth: 0.5, borderRightColor: '#d7dee8' },
   progressExamCell: { width: '21%', paddingHorizontal: 2 },
   progressSubjectCell: { flex: 1, paddingHorizontal: 1 },
   progressTotalCell: { width: '11%' },
   progressAggregateCell: { width: '9%' },
-  progressDivisionCell: { width: '8%' },
+  progressDivisionCell: { width: '8%', borderRightWidth: 0 },
   progressHeaderText: { color: '#ffffff', fontFamily: 'Helvetica-Bold', textAlign: 'center' },
   progressExamText: { fontFamily: 'Helvetica-Bold', color: '#244291', textAlign: 'left' },
   progressMarkText: { color: '#334155', textAlign: 'center' },
@@ -510,17 +512,17 @@ const FullReport2Page = ({
             <Text style={styles.scaleTitle}>PROGRESS ASSESSMENT</Text>
             <View style={[styles.progressPanel, { borderColor: palette.softBorder }]}>
               <View style={[styles.progressHeader, { backgroundColor: palette.primary }]}>
-                <View style={styles.progressExamCell}><Text style={[styles.progressHeaderText, { fontSize: progressFontSize }]}>EXAM</Text></View>
+                <View style={[styles.progressHeaderCell, styles.progressExamCell]}><Text style={[styles.progressHeaderText, { fontSize: progressFontSize }]}>EXAM</Text></View>
                 {progressSubjectCodes.map(subjectCode => (
-                  <View key={subjectCode} style={styles.progressSubjectCell}><Text style={[styles.progressHeaderText, { fontSize: progressFontSize }]}>{subjectCode}</Text></View>
+                  <View key={subjectCode} style={[styles.progressHeaderCell, styles.progressSubjectCell]}><Text style={[styles.progressHeaderText, { fontSize: progressFontSize }]}>{subjectCode}</Text></View>
                 ))}
-                <View style={styles.progressTotalCell}><Text style={[styles.progressHeaderText, { fontSize: progressFontSize }]}>TOTAL</Text></View>
-                <View style={styles.progressAggregateCell}><Text style={[styles.progressHeaderText, { fontSize: progressFontSize }]}>AGG</Text></View>
-                <View style={styles.progressDivisionCell}><Text style={[styles.progressHeaderText, { fontSize: progressFontSize }]}>DIV</Text></View>
+                <View style={[styles.progressHeaderCell, styles.progressTotalCell]}><Text style={[styles.progressHeaderText, { fontSize: progressFontSize }]}>TOTAL</Text></View>
+                <View style={[styles.progressHeaderCell, styles.progressAggregateCell]}><Text style={[styles.progressHeaderText, { fontSize: progressFontSize }]}>AGG</Text></View>
+                <View style={[styles.progressHeaderCell, styles.progressDivisionCell]}><Text style={[styles.progressHeaderText, { fontSize: progressFontSize }]}>DIV</Text></View>
               </View>
               {progressRows.map((progressRow, index) => (
                 <View key={`${progressRow.name}-${index}`} style={index === 0 ? [styles.progressRow, { height: progressRowHeight, backgroundColor: palette.softBackground, borderTopColor: palette.softBorder }] : [styles.progressRow, { height: progressRowHeight, borderTopColor: palette.softBorder }]}>
-                  <View style={styles.progressExamCell}><Text style={[styles.progressExamText, { color: palette.primary, fontSize: progressFontSize }]}>{compactExamName(progressRow.name)}</Text></View>
+                  <View style={[styles.progressCell, styles.progressExamCell, { borderRightColor: palette.softBorder }]}><Text style={[styles.progressExamText, { color: palette.primary, fontSize: progressFontSize }]}>{compactExamName(progressRow.name)}</Text></View>
                   {progressSubjectCodes.map(subjectCode => {
                     const subjectResult = progressRow.results[subjectCode];
                     const mark = subjectResult?.marks;
@@ -531,14 +533,14 @@ const FullReport2Page = ({
                         : mark;
 
                     return (
-                      <View key={subjectCode} style={styles.progressSubjectCell}>
+                      <View key={subjectCode} style={[styles.progressCell, styles.progressSubjectCell, { borderRightColor: palette.softBorder }]}>
                         <Text style={[styles.progressMarkText, { fontSize: progressFontSize }]}>{displayMark}</Text>
                       </View>
                     );
                   })}
-                  <View style={styles.progressTotalCell}><Text style={[styles.progressTotalText, { fontSize: progressFontSize }]}>{progressRow.totalMarks}</Text></View>
-                  <View style={styles.progressAggregateCell}><Text style={[styles.progressAggregateText, { fontSize: progressFontSize }]}>{progressRow.totalAggregates}</Text></View>
-                  <View style={styles.progressDivisionCell}><Text style={[styles.progressDivisionText, { fontSize: progressFontSize }]}>{divisionLabel(progressRow.division)}</Text></View>
+                  <View style={[styles.progressCell, styles.progressTotalCell, { borderRightColor: palette.softBorder }]}><Text style={[styles.progressTotalText, { fontSize: progressFontSize }]}>{progressRow.totalMarks}</Text></View>
+                  <View style={[styles.progressCell, styles.progressAggregateCell, { borderRightColor: palette.softBorder }]}><Text style={[styles.progressAggregateText, { fontSize: progressFontSize }]}>{progressRow.totalAggregates}</Text></View>
+                  <View style={[styles.progressCell, styles.progressDivisionCell]}><Text style={[styles.progressDivisionText, { fontSize: progressFontSize }]}>{divisionLabel(progressRow.division)}</Text></View>
                 </View>
               ))}
             </View>
