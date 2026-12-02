@@ -369,24 +369,17 @@ const FullReport2Page = ({
   const headingFontSize = reportHeading.length > 27 ? 10.2 : reportHeading.length > 21 ? 11.3 : 12.7;
   const schoolMotto = generalInfo?.motto || 'GUIDING GROWTH, INSPIRING GREATNESS';
   const progressSubjectCodes = subjects.map(subject => subject.code);
-  const progressRows = [
-    {
-      name: props.examDetails.examTypeName || props.examDetails.name || 'Current Exam',
-      results: result.results,
-      totalMarks: result.totalMarks,
-      totalAggregates: result.totalAggregates,
-      division: result.division,
-    },
-    ...(result.comparisonDataArray || []).map(comparison => ({
-      name: comparison.exam.name || comparison.exam.examTypeName || 'Previous Exam',
-      results: comparison.results,
-      totalMarks: comparison.totalMarks,
-      totalAggregates: comparison.totalAggregates,
-      division: comparison.division,
-    })),
-  ].slice(0, 3);
+  // The main exam is already represented in the performance table above.
+  // Progress assessment must contain only the exams explicitly selected by the user.
+  const progressRows = (result.comparisonDataArray || []).map(comparison => ({
+    name: comparison.exam.name || comparison.exam.examTypeName || 'Previous Exam',
+    results: comparison.results,
+    totalMarks: comparison.totalMarks,
+    totalAggregates: comparison.totalAggregates,
+    division: comparison.division,
+  }));
   const progressRowHeight = 36 / Math.max(progressRows.length, 1);
-  const progressFontSize = Math.min(7.2, Math.max(5.5, 8.25 - progressSubjectCodes.length * 0.28));
+  const progressFontSize = tableFontSize;
   const compactExamName = (name: string) => name.length > 18 ? `${name.slice(0, 15)}...` : name;
 
   return (
@@ -528,9 +521,21 @@ const FullReport2Page = ({
               {progressRows.map((progressRow, index) => (
                 <View key={`${progressRow.name}-${index}`} style={index === 0 ? [styles.progressRow, { height: progressRowHeight, backgroundColor: palette.softBackground, borderTopColor: palette.softBorder }] : [styles.progressRow, { height: progressRowHeight, borderTopColor: palette.softBorder }]}>
                   <View style={styles.progressExamCell}><Text style={[styles.progressExamText, { color: palette.primary, fontSize: progressFontSize }]}>{compactExamName(progressRow.name)}</Text></View>
-                  {progressSubjectCodes.map(subjectCode => (
-                    <View key={subjectCode} style={styles.progressSubjectCell}><Text style={[styles.progressMarkText, { fontSize: progressFontSize }]}>{progressRow.results[subjectCode]?.marks ?? '-'}</Text></View>
-                  ))}
+                  {progressSubjectCodes.map(subjectCode => {
+                    const subjectResult = progressRow.results[subjectCode];
+                    const mark = subjectResult?.marks;
+                    const displayMark = mark === undefined
+                      ? '-'
+                      : subjectResult.aggregates > 0
+                        ? `${mark}(${subjectResult.grade})`
+                        : mark;
+
+                    return (
+                      <View key={subjectCode} style={styles.progressSubjectCell}>
+                        <Text style={[styles.progressMarkText, { fontSize: progressFontSize }]}>{displayMark}</Text>
+                      </View>
+                    );
+                  })}
                   <View style={styles.progressTotalCell}><Text style={[styles.progressTotalText, { fontSize: progressFontSize }]}>{progressRow.totalMarks}</Text></View>
                   <View style={styles.progressAggregateCell}><Text style={[styles.progressAggregateText, { fontSize: progressFontSize }]}>{progressRow.totalAggregates}</Text></View>
                   <View style={styles.progressDivisionCell}><Text style={[styles.progressDivisionText, { fontSize: progressFontSize }]}>{divisionLabel(progressRow.division)}</Text></View>
