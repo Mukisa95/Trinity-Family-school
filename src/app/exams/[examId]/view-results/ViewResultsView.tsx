@@ -1931,6 +1931,15 @@ export default function ViewResultsView({ analysisMode = false, printTarget }: V
         teacherName: subject.teacherId ? (teachersMap.get(subject.teacherId) || subject.teacherName || 'Unknown Teacher') : 'Not Assigned',
         fullMarks: 100
       }));
+      const progressSubjectsByCode = new Map<string, any>();
+      comparisonExamsProcessed.forEach(({ subjectSnaps: comparisonSubjectSnaps }) => {
+        comparisonSubjectSnaps.forEach((subject: any) => {
+          if (!progressSubjectsByCode.has(subject.code)) {
+            progressSubjectsByCode.set(subject.code, { ...subject, name: cleanSubjectName(subject.name) });
+          }
+        });
+      });
+      const progressSubjectSnaps = Array.from(progressSubjectsByCode.values());
 
       updateProgressForIndividual(50, 'Preparing all report data in parallel...');
 
@@ -1980,6 +1989,7 @@ export default function ViewResultsView({ analysisMode = false, printTarget }: V
         })),
         classSnap,
         subjectSnaps: enhancedSubjectSnaps,
+        progressSubjectSnaps,
         processedResults: processedResultsForReport,
         schoolSettings,
         majorSubjects: majorSubjects, // Send major subjects for grade display
@@ -3443,6 +3453,15 @@ export default function ViewResultsView({ analysisMode = false, printTarget }: V
         teacherName: subject.teacherId ? (teachersMap.get(subject.teacherId) || subject.teacherName || 'Unknown Teacher') : 'Not Assigned',
         fullMarks: 100
       }));
+      const progressSubjectsByCode = new Map<string, any>();
+      comparisonExamsProcessed.forEach(({ subjectSnaps: comparisonSubjectSnaps }) => {
+        comparisonSubjectSnaps.forEach((subject: any) => {
+          if (!progressSubjectsByCode.has(subject.code)) {
+            progressSubjectsByCode.set(subject.code, { ...subject, name: cleanSubjectName(subject.name) });
+          }
+        });
+      });
+      const progressSubjectSnaps = Array.from(progressSubjectsByCode.values());
 
       updateProgress(70, 'Preparing progress data...');
 
@@ -3494,6 +3513,7 @@ export default function ViewResultsView({ analysisMode = false, printTarget }: V
         })),
         classSnap,
         subjectSnaps: enhancedSubjectSnaps,
+        progressSubjectSnaps,
         processedResults: enhancedProcessedResults,
         schoolSettings,
         majorSubjects: majorSubjects, // Send major subjects for grade display

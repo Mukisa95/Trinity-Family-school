@@ -34,6 +34,7 @@ interface FullReport2Props {
   };
   classSnap: { name: string; code?: string };
   subjectSnaps: Array<{ code: string; name: string; fullMarks?: number; teacherName?: string }>;
+  progressSubjectSnaps?: Array<{ code: string; name: string; fullMarks?: number; teacherName?: string }>;
   processedResults: Array<{
     pupilInfo: {
       name: string;
@@ -370,7 +371,7 @@ const FullReport2Page = ({
   const headingLeft = (535 - headingWidth) / 2;
   const headingFontSize = reportHeading.length > 27 ? 10.2 : reportHeading.length > 21 ? 11.3 : 12.7;
   const schoolMotto = generalInfo?.motto || 'GUIDING GROWTH, INSPIRING GREATNESS';
-  const progressSubjectCodes = subjects.map(subject => subject.code);
+  const progressSubjectCodes = (props.progressSubjectSnaps || subjects).map(subject => subject.code);
   // The main exam is already represented in the performance table above.
   // Progress assessment must contain only the exams explicitly selected by the user.
   const progressRows = (result.comparisonDataArray || []).map(comparison => ({
